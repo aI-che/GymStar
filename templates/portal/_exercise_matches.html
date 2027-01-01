@@ -1,0 +1,12 @@
+{% if matches %}
+<fieldset class="picker-list">
+  <legend class="sr-only">Matching exercises</legend>
+  {% for ex in matches %}
+  <label class="picker-option">
+    <input type="radio" name="{{ name }}" value="{{ ex.pk }}"{% if ex.pk == chosen or matches|length == 1 %} checked{% endif %}>
+    <span class="min-w-0"><span class="block truncate">{{ ex.exercise_name }}</span>
+      <span class="block truncate text-xs text-slate-500">{{ ex.target_muscle_group|default:"—" }}{% if ex.equipment_required %} · {{ ex.equipment_required }}{% endif %}</span></span>
+  </label>
+  {% endfor %}
+</fieldset>
+{% elif text %}<p class="mt-1 text-xs text-slate-500">No exercise matches “{{ text }}”.</p>{% endif %}

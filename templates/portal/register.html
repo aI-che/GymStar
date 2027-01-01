@@ -1,0 +1,17 @@
+{% extends "registration/_auth_shell.html" %}
+{% block title %}Join{% endblock %}
+{% block auth_width %}max-w-lg{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-semibold tracking-tight text-slate-900">Become a member</h1>
+<p class="mt-1 mb-6 text-sm text-slate-500">Choose a plan and pay online. Payment is simulated; no card data is collected.</p>
+{% if not form.fields.plan.queryset.exists %}
+  <div class="notice notice-warning mb-6" role="status">No membership plans are on sale yet, so joining online is not possible right now. Please ask at the front desk.</div>
+{% endif %}
+<form method="post" class="space-y-4" onsubmit="this.querySelector('button[type=submit]').disabled = true">
+  {% csrf_token %}
+  <input type="hidden" name="form_nonce" value="{{ nonce }}">
+  {% include "portal/_form_fields.html" %}
+  <button type="submit" class="btn-primary w-full py-2.5">Join and pay</button>
+  <p class="text-center text-sm text-slate-500">Already a member? <a class="font-medium text-brand-700 hover:underline" href="{% url 'login' %}">Sign in</a></p>
+</form>
+{% endblock %}

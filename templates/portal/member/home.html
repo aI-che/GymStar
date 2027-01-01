@@ -1,0 +1,42 @@
+{% extends "portal/home.html" %}
+{% block portal_main %}
+<section class="card member-card" aria-labelledby="membership-title">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+      <h2 class="text-xs font-semibold tracking-wide text-slate-500 uppercase" id="membership-title">Membership today</h2>
+      {% if current %}<p class="mt-1 text-2xl font-semibold text-slate-900">{{ current.plan.plan_name }}</p>
+      <p class="text-sm text-slate-500">{{ current.start_date|date:"d M Y" }} – {{ current.end_date|date:"d M Y" }}</p>{% endif %}
+    </div>
+    {% if current %}{% include "portal/member/_status.html" with status=current.status %}{% endif %}
+  </div>
+  {% if current %}
+  <dl class="member-facts mt-5">
+    <div><dt>Days left</dt><dd>{{ days_left }}{% if days_left < 7 %} <span class="fact-note text-amber-700">renew soon</span>{% endif %}</dd></div>
+    <div><dt>Classes this week</dt><dd>{{ week_used }}{% if current.plan.max_classes_per_week is not None %} <span class="font-normal text-slate-500">of {{ current.plan.max_classes_per_week }}</span>{% else %} <span class="font-normal text-slate-500">(no limit)</span>{% endif %}</dd></div>
+    <div><dt>PT sessions left</dt><dd>{{ current.remaining_pt_sessions }}</dd></div>
+    <div><dt>Workout days, 30 days</dt><dd>{{ workouts_30d }}</dd></div>
+  </dl>
+  {% else %}
+  <p class="mt-3 text-sm text-slate-600">No membership covers today. Buy or renew a plan to book classes and use the gym.</p>
+  {% endif %}
+  <div class="mt-5 flex flex-wrap gap-2">
+    <a href="{% url 'member_membership' %}" class="{% if current %}btn-secondary{% else %}btn-primary{% endif %}">{% if current %}Manage membership{% else %}Buy a plan{% endif %}</a>
+    <a href="{% url 'member_classes' %}" class="btn-secondary">Book a class</a>
+    <a href="{% url 'member_workouts' %}" class="btn-secondary">Log a workout</a>
+  </div>
+</section>
+
+<section class="mt-6" aria-labelledby="next-title">
+  <h2 class="section-title" id="next-title">Next class</h2>
+  {% if next_class %}{% with c=next_class.schedule %}
+  <div class="card flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-4">
+      <span class="date-tile" aria-hidden="true"><span>{{ c.schedule_date|date:"M" }}</span>{{ c.schedule_date|date:"d" }}</span>
+      <div><p class="font-semibold text-slate-900">{{ c.class_title }}</p>
+        <p class="text-sm text-slate-500">{{ c.schedule_date|date:"l" }} · {{ c.start_time|time:"H:i" }}–{{ c.end_time|time:"H:i" }} · {{ c.room.room_name }} · {{ c.trainer.first_name }} {{ c.trainer.last_name }}</p></div>
+    </div>
+    <a class="btn-secondary" href="{% url 'member_classes' %}">My bookings</a>
+  </div>
+  {% endwith %}{% else %}<p class="card text-sm text-slate-500">You have no booked classes. <a class="link" href="{% url 'member_classes' %}">See the timetable</a>.</p>{% endif %}
+</section>
+{% endblock %}

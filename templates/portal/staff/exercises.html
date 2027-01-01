@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Exercise library</h1>
+    <p class="page-sub">Search the catalogue, then pick an exercise to see the muscles it trains and how to do it.</p>
+  </div>
+  {% if can_create %}<a class="btn-primary" href="{% url 'staff_exercise_new' %}">New exercise</a>{% endif %}
+</div>
+
+{# A plain GET form; HTMX (if loaded) swaps only the results and keeps the URL in step. #}
+<form class="ex-filters" method="get" action="{% url 'staff_exercises' %}" role="search"
+      hx-get="{% url 'staff_exercises' %}" hx-target="#exercise-results" hx-push-url="true"
+      hx-trigger="input delay:300ms, submit" hx-indicator="#exercise-results">
+  <div class="ex-filter-row">
+    <label class="sr-only" for="ex-q">Search exercises</label>
+    <input class="field ex-search" id="ex-q" type="search" name="q" value="{{ f.q }}" placeholder="Search by name, e.g. dumbbell press" autocomplete="off">
+    <label class="sr-only" for="ex-equipment">Equipment</label>
+    <select class="field ex-select" id="ex-equipment" name="equipment">
+      <option value="">Any equipment</option>
+      {% for e in equipment %}<option value="{{ e.equipment_required }}" {% if e.equipment_required|lower == f.equipment|lower %}selected{% endif %}>{{ e.equipment_required }} ({{ e.count|floatformat:"g" }})</option>{% endfor %}
+    </select>
+    <label class="sr-only" for="ex-level">Level</label>
+    <select class="field ex-select" id="ex-level" name="level">
+      <option value="">Any level</option>
+      {% for value, label in levels %}<option value="{{ value }}" {% if value == f.level %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn-secondary" type="submit">Apply</button>
+  </div>
+  <fieldset class="ex-chips">
+    <legend class="sr-only">Muscle group</legend>
+    <label class="chip"><input class="sr-only" type="radio" name="muscle" value="" {% if not f.muscle %}checked{% endif %}>All muscles</label>
+    {% for m in muscles %}
+      <label class="chip"><input class="sr-only" type="radio" name="muscle" value="{{ m.target_muscle_group }}" {% if m.target_muscle_group|lower == f.muscle|lower %}checked{% endif %}>{{ m.target_muscle_group }} <span class="chip-count">{{ m.count|floatformat:"g" }}</span></label>
+    {% endfor %}
+  </fieldset>
+</form>
+
+<div id="exercise-results" class="ex-results" aria-live="polite">
+  {% include "portal/staff/_exercise_results.html" %}
+</div>
+{% endblock %}

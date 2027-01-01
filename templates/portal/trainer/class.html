@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="link text-sm" href="{% url 'trainer_classes' %}">← My classes</a>
+<div class="page-head mt-2">
+  <div>
+    <h1 class="page-title">{{ cls.class_title }}</h1>
+    <p class="page-sub">{{ cls.schedule_date|date:"l d M Y" }} · {{ cls.start_time|time:"H:i" }}–{{ cls.end_time|time:"H:i" }} · {{ cls.status }} · {{ bookings|length }} booked</p>
+  </div>
+</div>
+<p class="mb-3 text-sm text-slate-500">Mark each member present or no-show; the booking counts update at once.</p>
+<div class="space-y-2">
+  {% for b in bookings %}{% include "portal/trainer/_attendee_row.html" %}{% empty %}
+    <p class="card text-sm text-slate-500">Nobody has booked this class yet.</p>{% endfor %}
+</div>
+{% endblock %}

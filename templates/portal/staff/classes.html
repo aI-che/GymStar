@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Classes</h1>
+    <p class="page-sub">{{ monday|date:"d M" }} – {{ sunday|date:"d M Y" }} · {{ summary.classes|floatformat:"g" }} class{{ summary.classes|pluralize:"es" }}, {{ summary.booked|floatformat:"g" }} booked{% if summary.fill is not None %}, {{ summary.fill }}% full{% endif %}</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <nav class="week-nav" aria-label="Week">
+      <a class="btn-secondary" href="?week={{ prev|date:'Y-m-d' }}" aria-label="Previous week">‹</a>
+      <a class="btn-secondary" href="?week={{ this_week|date:'Y-m-d' }}"{% if monday == this_week %} aria-current="page"{% endif %}>This week</a>
+      <a class="btn-secondary" href="?week={{ next|date:'Y-m-d' }}" aria-label="Next week">›</a>
+    </nav>
+    {% if can_manage %}<a class="btn-primary" href="{% url 'staff_class_new' %}">Schedule a class</a>{% endif %}
+  </div>
+</div>
+
+<div class="week-grid">
+  {% for day in days %}
+  <section class="week-day{% if day.is_today %} week-today{% endif %}{% if day.past %} week-past{% endif %}" aria-labelledby="day-{{ forloop.counter }}">
+    <h2 class="week-day-head" id="day-{{ forloop.counter }}"><span>{{ day.date|date:"D" }}</span> <span class="week-date">{{ day.date|date:"d M" }}</span>{% if day.is_today %} <span class="badge badge-brand">Today</span>{% endif %}</h2>
+    {% for item in day.rows %}{% with c=item.c %}
+    <article class="class-card">
+      <p class="class-time">{{ c.start_time|time:"H:i" }}–{{ c.end_time|time:"H:i" }}{% if c.status == "Completed" %} <span class="badge badge-neutral">Done</span>{% endif %}</p>
+      <h3 class="class-title">{{ c.class_title }}</h3>
+      <p class="class-meta">{{ c.trainer_first_name }} {{ c.trainer_last_name }} · {{ c.room_name }}</p>
+      <div class="fill" role="meter" aria-valuemin="0" aria-valuemax="{{ c.max_participants }}" aria-valuenow="{{ c.current_enrolled }}" aria-label="Booked places">
+        <span class="fill-bar{% if item.fill >= 100 %} fill-full{% elif item.fill >= 80 %} fill-high{% endif %}" style="width: {{ item.fill }}%"></span>
+      </div>
+      <p class="class-meta">{{ c.current_enrolled }}/{{ c.max_participants }} booked · {{ c.category }}</p>
+      {% if can_manage and c.status == "Scheduled" and not day.past %}
+      <details class="class-actions">
+        <summary>Manage</summary>
+        <form method="post" action="{% url 'staff_class_cancel' c.schedule_id %}" class="mt-2 grid gap-1.5">{% csrf_token %}
+          <button class="btn-danger w-full" type="submit">Cancel</button>
+          <button class="btn-secondary w-full" type="submit" name="series" value="1">Cancel series</button>
+        </form>
+      </details>
+      {% endif %}
+    </article>
+    {% endwith %}{% empty %}<p class="week-empty">No classes</p>{% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

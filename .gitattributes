@@ -1,0 +1,8 @@
+# Vendored and built front-end files are checked by hash or loaded as-is: never convert line endings.
+static/vendor/** -text
+static/dist/** -text
+
+db/init/*.sh text eol=lf
+db/submission/*.sql text eol=lf
+start.sh text eol=lf
+*.cmd text eol=crlf

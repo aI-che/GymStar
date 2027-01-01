@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load bodymap %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Workouts</h1><p class="page-sub">Your records, progress and training volume by muscle.</p></div></div>
+<div class="mb-6 grid gap-6 lg:grid-cols-3">
+  <section class="card lg:col-span-2">
+    <h2 class="mb-3 font-semibold text-slate-900">Progress</h2>
+    <div data-island="progress-chart" data-props="progress-data"><p class="text-sm text-slate-500">The chart needs JavaScript; your records are in the table below.</p></div>
+    {{ progress|json_script:"progress-data" }}
+  </section>
+  <section class="card">
+    <h2 class="mb-3 font-semibold text-slate-900">Volume by muscle</h2>
+    {% if volumes %}{% body_heat volumes %}{% else %}<p class="text-sm text-slate-500">Log a workout to see which muscles you train most.</p>{% endif %}
+  </section>
+</div>
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="space-y-6 lg:col-span-2">
+    <div>
+      <h2 class="section-title">Personal records</h2>
+      <div class="card overflow-x-auto p-0"><table class="data-table">
+        <thead><tr><th>Exercise</th><th>Muscle group</th><th>PR (kg)</th><th>Est. 1RM (kg)</th><th>Volume (kg)</th><th>Logs</th><th>Last</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">{% for p in prs %}
+          <tr><td class="font-medium">{{ p.exercise_name }}</td><td>{{ p.target_muscle_group }}</td><td>{{ p.personal_record_kg }}</td><td>{{ p.estimated_1rm_kg }}</td><td>{{ p.total_volume_kg }}</td><td>{{ p.log_count }}</td><td>{{ p.last_performed_date|date:"d M" }}</td></tr>
+        {% empty %}<tr><td colspan="7" class="text-slate-500">Log a workout to see your records.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+    <div>
+      <h2 class="section-title">Recent logs</h2>
+      <ul class="space-y-2">{% for log in logs %}
+        <li class="card p-4 text-sm">
+          <div class="flex flex-wrap justify-between gap-2"><span class="font-medium text-slate-900">{{ log.exercise.exercise_name }}</span><span class="text-slate-500">{{ log.performed_date|date:"d M Y" }}</span></div>
+          <p class="text-slate-600">{{ log.sets_completed }} × {{ log.reps_completed }} @ {{ log.weight_kg }} kg{% if log.rpe %} · RPE {{ log.rpe }}{% endif %}</p>
+          {% if log.member_comment %}<p class="mt-1 text-slate-500">“{{ log.member_comment }}”</p>{% endif %}
+          {% if log.trainer_feedback %}<p class="mt-2 rounded-lg bg-brand-50 px-3 py-2 text-brand-900"><strong>Coach:</strong> {{ log.trainer_feedback }}</p>{% endif %}
+        </li>{% empty %}<li class="text-sm text-slate-500">No logs yet.</li>{% endfor %}</ul>
+    </div>
+    <div>
+      <h2 class="section-title">My programs</h2>
+      {% for p in programs %}<div class="card mb-3 p-4"><p class="font-medium text-slate-900">{{ p.program_name }} <span class="badge bg-slate-100 text-slate-600">{{ p.goal }}</span></p>
+        <p class="text-xs text-slate-500">{{ p.slots.all|length }} exercises{% if p.start_date %} · from {{ p.start_date|date:"d M" }}{% endif %}</p>
+        {% if p.trainer_notes %}<p class="mt-1 text-sm text-slate-600">{{ p.trainer_notes }}</p>{% endif %}</div>
+      {% empty %}<p class="text-sm text-slate-500">No programs assigned.</p>{% endfor %}
+    </div>
+  </section>
+  <aside>
+    <form method="post" class="card space-y-4">
+      {% csrf_token %}
+      <h2 class="font-semibold text-slate-900">Log a set</h2>
+      {% include "portal/_form_fields.html" %}
+      <button class="btn-primary w-full" type="submit">Save log</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

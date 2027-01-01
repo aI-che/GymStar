@@ -1,0 +1,56 @@
+[project]
+name = "gymmng"
+version = "0.1.0"
+requires-python = "==3.12.*"
+dependencies = [
+    "django==5.2.19",
+    "django-environ==0.14.0",
+    "gunicorn==26.2.0",
+    "psycopg[binary]==3.3.9",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs==5.2.9",
+    "playwright==1.64.1",
+    "pre-commit==4.7.0",
+    "pyright==1.1.414",
+    "pytest==9.2.0",
+    "pytest-django==4.14.0",
+    "pytest-playwright==0.10.0",
+    "ruff==0.17.5",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+testpaths = ["tests"]
+addopts = "--strict-markers --create-db"
+
+[tool.ruff]
+target-version = "py312"
+force-exclude = true  # honour excludes when pre-commit passes explicit paths
+line-length = 100
+extend-exclude = ["**/migrations/*", ".claude/skills"]  # vendored third-party skill code stays byte-identical
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "DJ", "S", "SIM"]
+ignore = ["S101"]  # assert is fine in tests
+
+[tool.ruff.lint.isort]
+known-first-party = ["config", "apps"]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.12"
+typeCheckingMode = "basic"
+include = ["apps", "config", "tests", "manage.py"]
+exclude = ["**/migrations", ".venv"]
+# django-stubs (dev) types Django; no rule is relaxed. Without the mypy plugin pyright does
+# not see FK `<name>_id` attributes or reverse managers: models declare the ones code uses.
+executionEnvironments = [
+  { root = "apps", extraPaths = ["."] },
+]

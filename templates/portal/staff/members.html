@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Members</h1>
+    <p class="page-sub">Find a member, see who is active, frozen or about to lapse, and open their page.</p>
+  </div>
+  {% if new_url %}<a class="btn-primary" href="{{ new_url }}">Register a member</a>{% endif %}
+</div>
+
+<div data-island="members-grid" data-props="members-data">
+  {# Server-rendered list (no JavaScript, or until the Data Grid loads). #}
+  <nav class="tabs" aria-label="Membership state">
+    {% for key, label, count in tabs %}
+      <a class="tab{% if data.query.state == key %} tab-active{% endif %}" href="{% querystring state=key page=None %}"{% if data.query.state == key %} aria-current="page"{% endif %}>{{ label }} <span class="tab-count">{{ count|floatformat:"g" }}</span></a>
+    {% endfor %}
+  </nav>
+  <form method="get" class="my-4 flex gap-2" role="search">
+    <input type="hidden" name="state" value="{{ data.query.state }}">
+    <input class="field" type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Name, e-mail or phone" aria-label="Search members">
+    <button class="btn-secondary" type="submit">Search</button>
+  </form>
+  {% if search_error %}<p class="mb-4 text-sm text-rose-700" role="alert">{{ search_error }}</p>{% endif %}
+  <div class="card overflow-x-auto p-0"><table class="data-table">
+    <thead><tr><th>Member</th><th>E-mail</th><th>Phone</th><th>Membership</th><th>Plan</th><th>Ends</th><th>Joined</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">{% for p in data.rows %}
+      <tr>
+        <td><a class="person" href="{% url 'staff_member' p.id %}"><span class="avatar avatar-sm" aria-hidden="true">{{ p.initials }}</span>{{ p.name }}</a></td>
+        <td>{{ p.email }}</td><td>{{ p.phone|default:"—" }}</td>
+        <td>{% with status=p.status %}{% include "portal/_status.html" %}{% endwith %}</td>
+        <td>{{ p.plan|default:"—" }}</td>
+        <td>{% if p.ends %}{{ p.ends }} <span class="text-slate-500">({{ p.days_left }} d)</span>{% else %}—{% endif %}</td>
+        <td>{{ p.joined }}</td>
+      </tr>
+    {% empty %}<tr><td colspan="7" class="py-8 text-center text-slate-500">No members match.{% if q or data.query.state != "all" %} <a class="link" href="{% url 'staff_members' %}">Show everyone</a>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if data.pages > 1 %}
+  <nav class="pager" aria-label="Pages">
+    {% if data.page > 1 %}<a class="btn-secondary" href="{% querystring page=data.page|add:-1 %}">Previous</a>{% else %}<span></span>{% endif %}
+    <span class="pager-label">Page {{ data.page|floatformat:"g" }} of {{ data.pages|floatformat:"g" }} · {{ data.total|floatformat:"g" }} members</span>
+    {% if data.page < data.pages %}<a class="btn-secondary" href="{% querystring page=data.page|add:1 %}">Next</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{{ island|json_script:"members-data" }}
+{% endblock %}

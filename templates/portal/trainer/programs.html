@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+  <h1 class="text-2xl font-semibold text-slate-900">Programs</h1>
+  <a class="btn-primary" href="{% url 'trainer_program_new' %}">New program</a>
+</div>
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="space-y-6 lg:col-span-2">
+    <div><h2 class="mb-3 text-sm font-semibold tracking-wide text-slate-500 uppercase">Mine</h2>
+      <ul class="card divide-y divide-slate-100 p-0 text-sm">{% for p in mine %}
+        <li class="flex flex-wrap justify-between gap-2 px-4 py-3"><span class="font-medium text-slate-900">{{ p.program_name }}</span>
+          <span class="text-slate-500">{% if p.is_template %}Template{% else %}{{ p.member.first_name }} {{ p.member.last_name }}{% endif %} · {{ p.goal }} · {{ p.slots.all|length }} exercises</span></li>
+      {% empty %}<li class="px-4 py-3 text-slate-500">No programs yet.</li>{% endfor %}</ul></div>
+    <div><h2 class="mb-3 text-sm font-semibold tracking-wide text-slate-500 uppercase">Template library</h2>
+      <ul class="card divide-y divide-slate-100 p-0 text-sm">{% for t in templates %}
+        <li class="flex flex-wrap justify-between gap-2 px-4 py-3"><span class="font-medium text-slate-900">{{ t.program_name }}</span>
+          <span class="text-slate-500">{{ t.goal }} · {{ t.slots.all|length }} exercises · by {{ t.trainer.first_name }}</span></li>
+      {% empty %}<li class="px-4 py-3 text-slate-500">No templates yet.</li>{% endfor %}</ul></div>
+  </section>
+  <aside>
+    <form method="post" class="card space-y-4">{% csrf_token %}
+      <h2 class="font-semibold text-slate-900">Copy a template to a member</h2>
+      {% include "portal/_form_fields.html" %}
+      <button class="btn-primary w-full" type="submit">Copy</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

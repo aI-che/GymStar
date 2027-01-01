@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="text-sm text-brand-700 hover:underline" href="{% url 'staff_members' %}">← Members</a>
+<h1 class="mt-2 mb-6 text-2xl font-semibold text-slate-900">Register a member</h1>
+<form method="post" class="card max-w-xl space-y-4">{% csrf_token %}
+  <input type="hidden" name="form_nonce" value="{{ nonce }}">
+  {% include "portal/_form_fields.html" %}
+  <button class="btn-primary w-full" type="submit" data-once>Register and take payment</button>
+</form>
+{% endblock %}

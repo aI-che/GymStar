@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div><h1 class="page-title">Plans</h1><p class="page-sub">Membership plans, what they include and how many members hold each one today.</p></div>
+  {% if request.user.role.role_name == "Owner" %}<a class="btn-primary" href="{% url 'staff_plan_new' %}">New plan</a>{% endif %}
+</div>
+<div class="tile-grid">
+  {% for p in plans %}
+  <article class="card tile{% if not p.is_active %} tile-muted{% endif %}">
+    <div class="flex items-start justify-between gap-3">
+      <h2 class="tile-title">{% if request.user.role.role_name == "Owner" %}<a class="link" href="{% url 'staff_plan' p.plan_id %}">{{ p.plan_name }}</a>{% else %}{{ p.plan_name }}{% endif %}</h2>
+      {% if p.is_active %}<span class="badge badge-beginner">On sale</span>{% else %}<span class="badge badge-neutral">Not sold</span>{% endif %}
+    </div>
+    <p class="tile-price">{{ p.price|floatformat:"2g" }} <span>/ {{ p.duration_days }} day{{ p.duration_days|pluralize }}</span></p>
+    <ul class="tile-list">
+      <li>{% if p.max_classes_per_week is None %}Unlimited classes{% else %}{{ p.max_classes_per_week }} class{{ p.max_classes_per_week|pluralize:"es" }} a week{% endif %}</li>
+      <li>{% if p.includes_pt_sessions %}{{ p.includes_pt_sessions }} PT session{{ p.includes_pt_sessions|pluralize }} included{% else %}No PT sessions included{% endif %}</li>
+    </ul>
+    <dl class="tile-facts">
+      <div><dt>Members now</dt><dd>{{ p.members_now|floatformat:"g" }}</dd></div>
+      <div><dt>Periods sold</dt><dd>{{ p.sold_total|floatformat:"g" }}</dd></div>
+    </dl>
+  </article>
+  {% empty %}<p class="empty">No plans yet.</p>{% endfor %}
+</div>
+{% endblock %}

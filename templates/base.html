@@ -1,0 +1,49 @@
+{% load static icons vite %}<!doctype html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ title|default:"GymMng" }}{% endblock %} · GymMng</title>
+  <link rel="stylesheet" href="{% static_fresh 'css/app.css' %}">
+  <script src="{% static 'vendor/htmx-2.0.11.min.js' %}" defer></script>
+  {% vite_assets %}
+</head>
+<body class="h-full font-sans text-slate-800 antialiased" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+{% block body %}
+  {% if user.is_authenticated %}
+  {# Shell (docs/15 §4): sidebar from lg, a disclosure menu below it; server-rendered, no JS. #}
+  {# Only one of the two "Portal" navs is displayed at a time (the other is display:none). #}
+  <aside class="sidebar">
+    <a href="{% url 'home' %}" class="brand">
+      <span class="brand-mark">G</span><span>GymMng</span>
+    </a>
+    {% include "portal/_nav.html" %}
+  </aside>
+  <div class="lg:pl-64">
+    <header class="topbar">
+      <details class="mobile-nav lg:hidden">
+        <summary class="btn-secondary px-2.5 py-1.5" aria-label="Menu">{% icon "menu" %}</summary>
+        <div class="mobile-nav-panel">{% include "portal/_nav.html" %}</div>
+      </details>
+      <a href="{% url 'home' %}" class="brand lg:hidden"><span class="brand-mark">G</span><span>GymMng</span></a>
+      <div class="ml-auto flex items-center gap-3 text-sm">
+        <span class="avatar" aria-hidden="true">{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}</span>
+        <span class="hidden flex-col leading-tight sm:flex">
+          <span class="font-medium text-slate-900">{{ user.first_name }} {{ user.last_name }}</span>
+          <span class="text-xs text-slate-500">{{ user.role.role_name }}</span>
+        </span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+          <button type="submit" class="btn-secondary px-3 py-1.5" title="Sign out">{% icon "logout" 18 %}<span>Sign out</span></button>
+        </form>
+      </div>
+    </header>
+  {% endif %}
+    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      {% include "portal/_messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  {% if user.is_authenticated %}</div>{% endif %}
+{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

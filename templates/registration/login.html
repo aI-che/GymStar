@@ -1,0 +1,26 @@
+{% extends "registration/_auth_shell.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="mb-8">
+  <span class="brand-mark h-10 w-10 text-lg lg:hidden">G</span>
+  <h1 class="mt-4 text-2xl font-semibold tracking-tight text-slate-900 lg:mt-0">Sign in</h1>
+  <p class="mt-1 text-sm text-slate-500">GymMng membership and training</p>
+</div>
+<form method="post" class="space-y-5">
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="notice notice-error" role="alert">{% if form.throttled %}{{ form.lock_message }}{% else %}Email or password is wrong, or the account is inactive.{% endif %}</div>
+  {% endif %}
+  <div><label class="label" for="id_username">Email</label>
+    <input class="field" type="email" name="username" id="id_username" autocomplete="email" required autofocus value="{{ form.username.value|default:'' }}"></div>
+  <div>
+    <div class="flex items-baseline justify-between">
+      <label class="label" for="id_password">Password</label>
+      {% if password_reset_enabled %}<a class="text-sm font-medium text-brand-700 hover:underline" href="{% url 'password_reset' %}">Forgot your password?</a>{% endif %}
+    </div>
+    <input class="field" type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="btn-primary w-full py-2.5">Sign in</button>
+</form>
+<p class="mt-8 text-center text-sm text-slate-500">New here? <a class="font-medium text-brand-700 hover:underline" href="{% url 'register' %}">Become a member</a></p>
+{% endblock %}

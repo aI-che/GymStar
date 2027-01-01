@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load bodymap %}
+{% block content %}
+<a class="link text-sm" href="{% url 'staff_exercises' %}">← Exercise library</a>
+<div class="page-head mt-2">
+  <div class="min-w-0">
+    <h1 class="page-title">{{ ex.exercise_name }}</h1>
+    <p class="ex-tags mt-2">
+      <span class="badge badge-brand">{{ ex.target_muscle_group }}</span>
+      {% if ex.equipment_required %}<span class="badge badge-neutral">{{ ex.equipment_required }}</span>{% endif %}
+      {% include "portal/staff/_level_badge.html" with level=ex.difficulty_level %}
+    </p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    {% if can_update %}<a class="btn-secondary" href="{% url 'staff_exercise_edit' ex.exercise_id %}">Edit</a>{% endif %}
+    {% if can_delete %}
+    <form method="post" action="{% url 'staff_exercise_delete' ex.exercise_id %}">{% csrf_token %}
+      <button class="btn-secondary text-rose-700" type="submit">Delete</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="ex-detail">
+  <section class="card" aria-labelledby="muscles-title">
+    <h2 class="section-title" id="muscles-title">Muscles worked</h2>
+    {% body_map ex.target_muscle_group side="both" size="lg" %}
+    {% if known_group %}
+      <p class="ex-legend"><span class="ex-legend-swatch" aria-hidden="true"></span>Target: {{ ex.target_muscle_group }}</p>
+    {% else %}
+      <p class="ex-legend text-slate-500">The map has no drawing for “{{ ex.target_muscle_group }}”.</p>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="steps-title">
+    <h2 class="section-title" id="steps-title">How to do it</h2>
+    {% if steps %}
+      <ol class="ex-steps">{% for s in steps %}<li>{{ s }}</li>{% endfor %}</ol>
+    {% elif ex.instructions %}
+      <div class="ex-text">{{ ex.instructions|linebreaks }}</div>
+    {% else %}
+      <p class="text-sm text-slate-500">No instructions yet.{% if can_update %} <a class="link" href="{% url 'staff_exercise_edit' ex.exercise_id %}">Add them</a>.{% endif %}</p>
+    {% endif %}
+    <dl class="ex-usage">
+      <div><dt>Workout programs</dt><dd>{{ in_programs|floatformat:"g" }}</dd></div>
+      <div><dt>Workouts logged by members</dt><dd>{{ logged|floatformat:"g" }}</dd></div>
+    </dl>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% if search_error %}<p class="text-sm text-rose-700" role="alert">{{ search_error }}</p>
+{% elif q %}
+  <ul class="divide-y divide-slate-100 rounded-[var(--radius-control)] border border-slate-200" aria-label="Matching members">
+    {% for m in matches %}
+    <li class="match">
+      <span class="avatar avatar-sm" aria-hidden="true">{{ m.initials }}</span>
+      <span class="min-w-0 flex-1">
+        <span class="block truncate font-medium text-slate-900">{{ m.name }}</span>
+        <span class="block truncate text-xs text-slate-500">{{ m.email }}</span>
+        <span class="mt-1 block sm:hidden">{% with status=m.status %}{% include "portal/_status.html" %}{% endwith %}</span>
+      </span>
+      <span class="hidden shrink-0 sm:inline">{% with status=m.status %}{% include "portal/_status.html" %}{% endwith %}</span>
+      <form method="post" action="{% url 'staff_checkin' %}">{% csrf_token %}
+        <input type="hidden" name="member_email" value="{{ m.email }}">
+        <button class="btn-primary px-3 py-1.5" type="submit" aria-label="Check in {{ m.name }}">Check in</button>
+      </form>
+    </li>
+    {% empty %}<li class="px-4 py-3 text-sm text-slate-500">No member matches “{{ q }}”.</li>{% endfor %}
+  </ul>
+{% else %}
+  <p class="text-sm text-slate-500">Type a name, e-mail or phone number. The membership status shows before you check them in.</p>
+{% endif %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}SQL audit log{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">SQL audit log</h1>
+    <p class="page-sub">Every statement the app runs. Only the SQL template and the parameter count are stored, never values (NFR-06).</p>
+  </div>
+</div>
+<div data-island="audit-log" data-props="audit-data">
+  <form method="get" class="mb-4 flex flex-wrap items-end gap-3" role="search">
+    <div><label class="label" for="f-type">Type</label><select class="field" id="f-type" name="type"><option value="">All</option>{% for t in types %}<option{% if data.query.type == t %} selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div><label class="label" for="f-status">Status</label><select class="field" id="f-status" name="status"><option value="">All</option>{% for s in statuses %}<option{% if data.query.status == s %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div><label class="label" for="f-user">User ID</label><input class="field w-28" id="f-user" name="user" inputmode="numeric" value="{{ data.query.user }}"></div>
+    <div class="min-w-48 flex-1"><label class="label" for="f-q">SQL contains</label><input class="field" id="f-q" type="search" name="q" maxlength="100" value="{{ data.query.q }}"></div>
+    <button class="btn-secondary" type="submit">Filter</button>
+  </form>
+  <div class="card overflow-x-auto p-0">
+  <table class="data-table">
+    <thead><tr><th>ID</th><th>Executed at</th><th>User ID</th><th>Type</th><th>Status</th><th>Params (param_count)</th><th>SQL template</th></tr></thead>
+    <tbody class="divide-y divide-slate-100">
+    {% for row in rows %}
+      <tr><td>{{ row.id }}</td><td class="whitespace-nowrap">{{ row.at_text }}</td>
+          <td>{{ row.user|default:"—" }}</td><td>{{ row.type }}</td>
+          <td>{% if row.status == "COMMITTED" %}<span class="badge badge-beginner">{{ row.status }}</span>{% elif row.status == "ERROR" or row.status == "ROLLED_BACK" %}<span class="badge badge-expert">{{ row.status }}</span>{% else %}<span class="badge badge-neutral">{{ row.status }}</span>{% endif %}</td>
+          <td>{{ row.params }}</td>
+          <td><code class="block max-w-xl truncate text-xs" title="{{ row.sql }}">{{ row.sql }}</code></td></tr>
+    {% empty %}<tr><td colspan="7" class="py-6 text-center text-slate-500">No statements match.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if data.pages > 1 %}
+  <nav class="pager" aria-label="Pages">
+    {% if data.page > 1 %}<a class="btn-secondary" href="{% querystring page=data.page|add:-1 %}">Newer</a>{% else %}<span></span>{% endif %}
+    <span class="pager-label">Page {{ data.page|floatformat:"g" }} of {{ data.pages|floatformat:"g" }} · {{ data.total|floatformat:"g" }} statements</span>
+    {% if data.page < data.pages %}<a class="btn-secondary" href="{% querystring page=data.page|add:1 %}">Older</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{{ island|json_script:"audit-data" }}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Members</h1><p class="page-sub">Members with one of your programs or who attended one of your classes.</p></div></div>
+<div class="card overflow-x-auto p-0"><table class="data-table">
+  <thead><tr><th>Member</th><th>PT sessions left</th><th></th></tr></thead>
+  <tbody class="divide-y divide-slate-100">{% for p in people %}
+    <tr><td><a class="person" href="{% url 'trainer_member' p.pk %}"><span class="avatar avatar-sm" aria-hidden="true">{{ p.first_name|slice:":1" }}{{ p.last_name|slice:":1" }}</span>{{ p.first_name }} {{ p.last_name }}</a></td>
+      <td>{% if p.pt_left is None %}<span class="text-slate-400">no active membership</span>{% else %}<span class="tabular-nums">{{ p.pt_left }}</span>{% endif %}</td>
+      <td class="text-right">{% if p.pt_left %}<form method="post" action="{% url 'trainer_pt_session' p.pk %}">{% csrf_token %}
+        <button class="btn-secondary" type="submit">Use a session</button></form>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="3" class="py-6 text-center text-slate-500">No members yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

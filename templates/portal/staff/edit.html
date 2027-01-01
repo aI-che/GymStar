@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="text-sm text-brand-700 hover:underline" href="{% if back_url %}{{ back_url }}{% else %}{% url back %}{% endif %}">← Back</a>
+<h1 class="mt-2 mb-6 text-2xl font-semibold text-slate-900">{{ title }}</h1>
+<form method="post" class="card max-w-xl space-y-4">{% csrf_token %}
+  {% include "portal/_form_fields.html" %}
+  {% for id, options in datalists.items %}<datalist id="{{ id }}">{% for o in options %}<option value="{{ o }}">{% endfor %}</datalist>{% endfor %}
+  <button class="btn-primary w-full" type="submit">Save</button>
+</form>
+{% endblock %}

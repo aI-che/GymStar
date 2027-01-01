@@ -1,0 +1,22 @@
+# Local hooks use the versions locked in uv.lock (no extra downloads, no drift).
+repos:
+  - repo: local
+    hooks:
+      - id: forbid-env-files
+        name: forbid committing .env files
+        language: fail
+        entry: ".env files hold secrets and must never be committed"
+        files: '(^|/)\.env(\..+)?$'
+        exclude: '(^|/)\.env\.example$'
+      - id: ruff-check
+        exclude: '^\.claude/skills/'  # vendored third-party skills stay byte-identical
+        name: ruff check
+        language: system
+        entry: .venv/bin/ruff check --fix
+        types: [python]
+      - id: ruff-format
+        exclude: '^\.claude/skills/'  # vendored third-party skills stay byte-identical
+        name: ruff format
+        language: system
+        entry: .venv/bin/ruff format
+        types: [python]

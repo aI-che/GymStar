@@ -1,0 +1,10 @@
+    <ul id="my-bookings" class="card divide-y divide-slate-100 p-0"{% if oob %} hx-swap-oob="true"{% endif %}>
+      {% for b in mine %}
+        <li class="flex items-center justify-between gap-2 px-4 py-3 text-sm">
+          <div><p class="font-medium text-slate-900">{{ b.schedule.class_title }}</p>
+            <p class="text-xs text-slate-500">{{ b.schedule.schedule_date|date:"D d M" }} · {{ b.schedule.start_time|time:"H:i" }}</p></div>
+          {% if b.schedule.status == "Cancelled" %}<span class="badge badge-expert">Class cancelled</span>
+          {% else %}<span class="badge {% if b.booking_status == 'Booked' %}badge-beginner{% else %}badge-neutral{% endif %}">{{ b.get_booking_status_display }}</span>{% endif %}
+        </li>
+      {% empty %}<li class="px-4 py-3 text-sm text-slate-500">No bookings yet.</li>{% endfor %}
+    </ul>

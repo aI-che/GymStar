@@ -1,0 +1,24 @@
+{% with c=row.c %}
+<article id="class-{{ c.schedule_id }}" class="card class-row">
+  <span class="date-tile" aria-hidden="true"><span>{{ c.schedule_date|date:"D" }}</span>{{ c.schedule_date|date:"d" }}</span>
+  <div class="min-w-0 flex-1">
+    <p class="font-semibold text-slate-900">{{ c.class_title }} <span class="badge badge-brand">{{ c.category }}</span></p>
+    <p class="text-sm text-slate-500">{{ c.schedule_date|date:"D d M" }} · {{ c.start_time|time:"H:i" }}–{{ c.end_time|time:"H:i" }} · {{ c.room_name }} · {{ c.trainer_first_name }} {{ c.trainer_last_name }}</p>
+    <div class="mt-2 flex items-center gap-2">
+      <div class="fill w-28" aria-hidden="true"><span class="fill-bar{% if c.remaining_capacity <= 0 %} fill-full{% elif c.remaining_capacity <= 3 %} fill-high{% endif %}" style="width: {% widthratio c.current_enrolled c.max_participants 100 %}%"></span></div>
+      <p class="text-xs text-slate-500">{% if c.remaining_capacity <= 0 %}Full{% else %}{{ c.remaining_capacity }} of {{ c.max_participants }} places left{% endif %}</p>
+    </div>
+    {% if error %}<p class="mt-2 text-sm text-rose-700" role="alert">{{ error }}</p>{% elif done %}<p class="mt-2 text-sm text-emerald-700" role="status">{{ done }}</p>{% endif %}
+  </div>
+  <div class="flex w-full items-center justify-end gap-3 sm:w-auto">
+    {% if row.status == "Booked" %}
+      <span class="badge badge-beginner">Booked</span>
+      <form method="post" action="{% url 'member_cancel' c.schedule_id %}" hx-post="{% url 'member_cancel' c.schedule_id %}" hx-target="#class-{{ c.schedule_id }}" hx-swap="outerHTML">{% csrf_token %}
+        <button class="btn-secondary" type="submit">Cancel</button></form>
+    {% else %}
+      <form method="post" action="{% url 'member_book' c.schedule_id %}" hx-post="{% url 'member_book' c.schedule_id %}" hx-target="#class-{{ c.schedule_id }}" hx-swap="outerHTML" hx-disabled-elt="find button">{% csrf_token %}
+        <button class="btn-primary" type="submit" {% if c.remaining_capacity <= 0 %}disabled{% endif %}>{% if row.status == "Cancelled" %}Book again{% else %}Book{% endif %}</button></form>
+    {% endif %}
+  </div>
+</article>
+{% endwith %}

@@ -1,0 +1,29 @@
+{% if form.non_field_errors %}<div class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">{% for e in form.non_field_errors %}{{ e }} {% endfor %}</div>{% endif %}
+{% for field in form %}
+  <div>
+    <label class="label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% if field.widget_type == "exercisepicker" %}
+      {{ field }}
+    {% elif field.field.widget.input_type == "select" %}
+      <select name="{{ field.html_name }}" id="{{ field.id_for_label }}" class="field">
+        {% for value, label in field.field.choices %}<option value="{{ value }}" {% if field.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    {% elif field.field.widget.input_type == "checkbox" %}
+      {# A checkbox's state is `checked`, never its value: CheckboxInput reads a posted "False" as False. #}
+      <input class="h-4 w-4 rounded border-slate-300" type="checkbox" name="{{ field.html_name }}" id="{{ field.id_for_label }}" value="on"
+             {% if field.value %}checked{% endif %}>
+    {% elif field.widget_type == "textarea" %}
+      {# Long text (TextField): a textarea keeps line breaks, e.g. numbered exercise steps. #}
+      <textarea class="field" rows="6" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+                {% if field.field.required %}required{% endif %}>{{ field.value|default_if_none:"" }}</textarea>
+    {% else %}
+      <input class="field" type="{{ field.field.widget.input_type }}" name="{{ field.html_name }}" id="{{ field.id_for_label }}"
+             {% if field.field.widget.input_type != "password" and field.value is not None %}value="{{ field.value }}"{% endif %}
+             {% if field.field.widget.attrs.step %}step="{{ field.field.widget.attrs.step }}"{% endif %}
+             {% if field.field.widget.attrs.list %}list="{{ field.field.widget.attrs.list }}" autocomplete="off"{% endif %}
+             {% if field.field.required %}required{% endif %}>
+    {% endif %}
+    {% if field.help_text %}<p class="mt-1 text-xs text-slate-500">{{ field.help_text }}</p>{% endif %}
+    {% for e in field.errors %}<p class="mt-1 text-xs text-rose-600">{{ e }}</p>{% endfor %}
+  </div>
+{% endfor %}

@@ -1,0 +1,19 @@
+<div id="att-{{ b.member_id }}" class="card flex flex-wrap items-center justify-between gap-3 p-4">
+  <div class="flex min-w-0 items-center gap-3">
+    <span class="avatar avatar-sm" aria-hidden="true">{{ b.member.first_name|slice:":1" }}{{ b.member.last_name|slice:":1" }}</span>
+    <div class="min-w-0">
+      <p class="truncate font-medium text-slate-900">{{ b.member.first_name }} {{ b.member.last_name }}</p>
+      {% if error %}<p class="text-sm text-rose-700" role="alert">{{ error }}</p>{% endif %}
+    </div>
+  </div>
+  <div class="flex items-center gap-2">
+    {% if b.booking_status == "Attended" %}<span class="badge badge-beginner">Attended</span>
+    {% elif b.booking_status == "No_Show" %}<span class="badge badge-intermediate">No-show</span>
+    {% else %}<span class="badge badge-neutral">Booked</span>{% endif %}
+    {% url 'trainer_mark' cls.schedule_id b.member_id as mark_url %}
+    <form method="post" action="{{ mark_url }}" hx-post="{{ mark_url }}" hx-target="#att-{{ b.member_id }}" hx-swap="outerHTML">{% csrf_token %}
+      <input type="hidden" name="attended" value="1"><button class="{% if b.booking_status == 'Attended' %}btn-secondary{% else %}btn-primary{% endif %}" type="submit" aria-label="Mark {{ b.member.first_name }} present">Present</button></form>
+    <form method="post" action="{{ mark_url }}" hx-post="{{ mark_url }}" hx-target="#att-{{ b.member_id }}" hx-swap="outerHTML">{% csrf_token %}
+      <input type="hidden" name="attended" value="0"><button class="btn-secondary" type="submit" aria-label="Mark {{ b.member.first_name }} no-show">No-show</button></form>
+  </div>
+</div>

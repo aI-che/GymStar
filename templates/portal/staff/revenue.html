@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load labels %}
+{% block content %}
+<div class="page-head">
+  <div><h1 class="page-title">Revenue</h1><p class="page-sub">Monthly payments by type and method (View 1 vw_admin_monthly_revenue).</p></div>
+</div>
+<div class="mb-6" data-island="revenue-board" data-props="revenue-data">
+  <p class="card text-sm text-slate-500">The chart needs JavaScript; the same numbers are in the table below.</p>
+</div>
+{{ island|json_script:"revenue-data" }}
+<h2 class="section-title">By month, type and method</h2>
+<div class="card overflow-x-auto p-0"><table class="data-table">
+  <thead><tr><th>Month</th><th>Type</th><th>Method</th><th class="text-right">Payments</th><th class="text-right">Total</th><th class="text-right">Active plans</th></tr></thead>
+  <tbody class="divide-y divide-slate-100">{% for r in rows %}
+    <tr><td class="whitespace-nowrap">{{ r.revenue_month|date:"M Y" }}</td><td>{{ r.transaction_type|label }}</td><td>{{ r.payment_method|label }}</td><td class="text-right tabular-nums">{{ r.transaction_count }}</td><td class="text-right tabular-nums font-medium text-slate-900">{{ r.total_amount }}</td><td class="text-right tabular-nums">{{ r.active_plan_count }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="py-6 text-center text-slate-500">No payments yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% if more %}<p class="mt-2 text-xs text-slate-500">Showing the latest {{ rows|length }} rows; {{ more }} older rows are in the chart.</p>{% endif %}
+{% endblock %}

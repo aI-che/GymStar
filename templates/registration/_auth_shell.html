@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% comment %}Split screen for the public pages (docs/15 §6 "Public", fixes P2): a brand panel
+on large screens, the form on the right; one column on phones.{% endcomment %}
+{% block body %}
+<div class="auth">
+  <section class="auth-panel" aria-hidden="true">
+    <div class="brand text-white"><span class="brand-mark bg-white text-brand-700">G</span><span>GymMng</span></div>
+    <div>
+      <p class="auth-claim">Memberships, classes and training in one place.</p>
+      <ul class="auth-points">
+        <li>Book classes and see free places live</li>
+        <li>Track sets, personal records and estimated 1RM</li>
+        <li>Front desk check-in checked by the database</li>
+      </ul>
+    </div>
+    <p class="text-xs text-brand-100">CME 3401 · Dokuz Eylül University</p>
+  </section>
+  <main class="auth-main">
+    <div class="w-full {% block auth_width %}max-w-sm{% endblock %}">
+      {% include "portal/_messages.html" %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div><h1 class="page-title">Rooms</h1><p class="page-sub">Capacity, status and the classes booked in each room over the next 7 days.</p></div>
+  {% if can_edit %}<a class="btn-primary" href="{% url 'staff_room_new' %}">New room</a>{% endif %}
+</div>
+<div class="tile-grid">
+  {% for r in rooms %}
+  <article class="card tile">
+    <div class="flex items-start justify-between gap-3">
+      <h2 class="tile-title">{% if can_edit %}<a class="link" href="{% url 'staff_room' r.room_id %}">{{ r.room_name }}</a>{% else %}{{ r.room_name }}{% endif %}</h2>
+      {% if r.status == "Open" %}<span class="badge badge-beginner">Open</span>{% else %}<span class="badge badge-intermediate">{{ r.status }}</span>{% endif %}
+    </div>
+    <p class="tile-sub">{{ r.floor_zone|default:"No zone set" }}</p>
+    <dl class="tile-facts">
+      <div><dt>Capacity</dt><dd>{{ r.max_capacity }}</dd></div>
+      <div><dt>Classes, next 7 days</dt><dd>{{ r.next_week }}</dd></div>
+    </dl>
+    {% if r.equipment_summary %}<p class="tile-note">{{ r.equipment_summary|truncatechars:140 }}</p>{% endif %}
+  </article>
+  {% empty %}<p class="empty">No rooms yet.</p>{% endfor %}
+</div>
+{% endblock %}

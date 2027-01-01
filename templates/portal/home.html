@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold text-slate-900">{{ title }}</h1>
+  <p class="mt-1 text-sm text-slate-500">Welcome back, {{ user.first_name }}.</p>
+</div>
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="lg:col-span-2">{% block portal_main %}
+    {# Staff and trainer overview: the pages this user's menu already allows (grant()-filtered). #}
+    <h2 class="mb-3 text-sm font-semibold tracking-wide text-slate-500 uppercase">Quick links</h2>
+    <ul class="grid gap-3 sm:grid-cols-2">
+      {% for item in portal_menu %}{% if item.url != request.path %}
+        <li><a href="{{ item.url }}" class="card flex h-full flex-col gap-1 transition hover:border-brand-600 hover:shadow">
+          <span class="font-medium text-slate-900">{{ item.label }}</span>
+          <span class="text-sm text-slate-500">{{ item.hint }}</span>
+        </a></li>
+      {% endif %}{% endfor %}
+    </ul>
+  {% endblock %}</section>
+  <aside>
+    <h2 class="mb-3 text-sm font-semibold tracking-wide text-slate-500 uppercase">Announcements</h2>
+    {% include "portal/_announcements.html" %}
+  </aside>
+</div>
+{% endblock %}

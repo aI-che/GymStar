@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-6 text-2xl font-semibold text-slate-900">Announcements</h1>
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="space-y-3 lg:col-span-2">
+    {% for a in rows %}
+      <article class="card p-4">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div><p class="font-semibold text-slate-900">{{ a.title }} {% if a.is_pinned %}<span class="badge bg-brand-50 text-brand-700">Pinned</span> {% endif %}<span class="badge bg-slate-100 text-slate-600">{{ a.priority_level }}</span></p>
+            <p class="text-xs text-slate-500">{{ a.published_at|date:"d M Y H:i" }} · {{ a.author.first_name }} · {% if a.target_role %}{{ a.target_role.role_name }}s{% else %}Everyone{% endif %}{% if a.expires_at %} · until {{ a.expires_at|date:"d M Y H:i" }}{% endif %}</p></div>
+          <form method="post" action="{% url 'staff_announcement_delete' a.announcement_id %}">{% csrf_token %}<button class="btn-secondary" type="submit">Delete</button></form>
+        </div>
+        <p class="mt-2 text-sm whitespace-pre-line text-slate-700">{{ a.body_text }}</p>
+      </article>
+    {% empty %}<p class="text-sm text-slate-500">No announcements yet.</p>{% endfor %}
+  </section>
+  <aside>
+    <form method="post" class="card space-y-4">{% csrf_token %}
+      <h2 class="font-semibold text-slate-900">Publish</h2>
+      {% include "portal/_form_fields.html" %}
+      <button class="btn-primary w-full" type="submit">Publish</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

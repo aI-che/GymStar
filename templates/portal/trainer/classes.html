@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">My classes</h1><p class="page-sub">The last two weeks and everything ahead. Open a class to take attendance.</p></div></div>
+<div class="card overflow-x-auto p-0"><table class="data-table">
+  <thead><tr><th>Date</th><th>Time</th><th>Class</th><th>Room</th><th class="text-right">Booked</th><th class="text-right">Present</th><th class="text-right">No-show</th><th>Status</th></tr></thead>
+  <tbody class="divide-y divide-slate-100">{% for r in rows %}
+    <tr><td class="whitespace-nowrap">{{ r.schedule_date|date:"D d M" }}</td><td class="whitespace-nowrap tabular-nums">{{ r.start_time|time:"H:i" }}–{{ r.end_time|time:"H:i" }}</td>
+      <td><a class="link font-medium" href="{% url 'trainer_class' r.schedule_id %}">{{ r.class_title }}</a></td>
+      <td>{{ r.room_name }}</td><td class="text-right tabular-nums">{{ r.current_enrolled }}/{{ r.max_participants }}</td><td class="text-right tabular-nums">{{ r.attended_count }}</td><td class="text-right tabular-nums">{{ r.no_show_count }}</td>
+      <td>{% if r.status == "Cancelled" %}<span class="badge badge-expert">Cancelled</span>{% elif r.status == "Completed" %}<span class="badge badge-neutral">Completed</span>{% else %}<span class="badge badge-brand">{{ r.status }}</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="8" class="py-6 text-center text-slate-500">No classes in the last two weeks or ahead.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

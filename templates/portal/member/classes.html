@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head"><div><h1 class="page-title">Classes</h1><p class="page-sub">Book a place in an upcoming class; your plan sets how many you can book each week.</p></div></div>
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="lg:col-span-2">
+    <h2 class="section-title">Upcoming</h2>
+    <div class="space-y-3">
+      {% for row in rows %}{% include "portal/member/_class_row.html" %}{% empty %}
+        <p class="card text-sm text-slate-600">No upcoming classes.</p>{% endfor %}
+    </div>
+  </section>
+  <aside>
+    <h2 class="section-title">My bookings</h2>
+    {% include "portal/member/_my_bookings.html" %}
+  </aside>
+</div>
+{% endblock %}

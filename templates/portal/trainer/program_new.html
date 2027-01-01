@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<a class="link text-sm" href="{% url 'trainer_programs' %}">← Programs</a>
+<div class="page-head mt-2"><div><h1 class="page-title">New program</h1><p class="page-sub">Leave the member empty to save a template. Fill one row per exercise; empty rows are skipped.</p></div></div>
+<form method="post" class="space-y-6">{% csrf_token %}
+  <div class="card grid gap-4 sm:grid-cols-2">{% include "portal/_form_fields.html" %}</div>
+  <div class="card overflow-x-auto p-0">
+    {{ slots.management_form }}
+    {% if slots.non_form_errors %}<p class="px-4 pt-3 text-sm text-rose-700" role="alert">{{ slots.non_form_errors|join:" " }}</p>{% endif %}
+    <table class="data-table">
+      <thead><tr>{% for f in slots.empty_form %}<th>{{ f.label }}</th>{% endfor %}</tr></thead>
+      <tbody class="divide-y divide-slate-100">{% for row in slots %}<tr>
+        {% for f in row %}<td class="align-top">
+          {% if f.widget_type == "exercisepicker" %}
+            <label class="sr-only" for="{{ f.id_for_label }}">Exercise, row {{ forloop.parentloop.counter }}</label>{{ f }}
+          {% elif f.field.widget.input_type == "select" %}
+            <select class="field" name="{{ f.html_name }}" aria-label="{{ f.label }}">{% for value, label in f.field.choices %}<option value="{{ value }}" {% if f.value|stringformat:"s" == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+          {% else %}
+            <input class="field min-w-16" type="number" name="{{ f.html_name }}" aria-label="{{ f.label }}" {% if f.value is not None %}value="{{ f.value }}"{% endif %} {% if f.field.widget.attrs.step %}step="{{ f.field.widget.attrs.step }}"{% endif %}>
+          {% endif %}
+          {% for e in f.errors %}<p class="mt-1 text-xs text-rose-600">{{ e }}</p>{% endfor %}
+        </td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <button class="btn-primary" type="submit">Save program</button>
+</form>
+{% endblock %}

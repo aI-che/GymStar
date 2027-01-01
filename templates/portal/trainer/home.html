@@ -1,0 +1,37 @@
+{% extends "portal/home.html" %}
+{% block portal_main %}
+<dl class="stat-row mb-6">
+  <div class="card stat"><dt>Classes today</dt><dd>{{ stats.today }}</dd></div>
+  <div class="card stat"><dt>Booked today</dt><dd>{{ stats.booked }}</dd></div>
+  <div class="card stat"><dt>Classes, next 7 days</dt><dd>{{ stats.week }}</dd></div>
+  <div class="card stat"><dt>My members</dt><dd><a class="link" href="{% url 'trainer_members' %}">{{ stats.members }}</a></dd></div>
+</dl>
+
+<h2 class="section-title">Today · {{ today|date:"l d M" }}</h2>
+{% if todays %}
+<ol class="timeline">
+  {% for c in todays %}
+  <li class="timeline-item">
+    <span class="timeline-time">{{ c.start_time|time:"H:i" }}<span>{{ c.end_time|time:"H:i" }}</span></span>
+    <div class="card timeline-card">
+      <div class="min-w-0">
+        <p class="font-semibold text-slate-900">{{ c.class_title }}</p>
+        <p class="text-sm text-slate-500">{{ c.room_name }} · {{ c.category }} · {{ c.current_enrolled }}/{{ c.max_participants }} booked{% if c.attended_count or c.no_show_count %} · {{ c.attended_count }} present, {{ c.no_show_count }} no-show{% endif %}</p>
+      </div>
+      <a class="{% if c.status == 'Completed' %}btn-secondary{% else %}btn-primary{% endif %} shrink-0" href="{% url 'trainer_class' c.schedule_id %}">{% if c.status == "Completed" %}Review attendance{% else %}Take attendance{% endif %}</a>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}<p class="card mb-6 text-sm text-slate-500">No classes today.</p>{% endif %}
+
+<h2 class="section-title mt-6">Coming up</h2>
+<ul class="card divide-y divide-slate-100 p-0 text-sm">
+  {% for c in coming %}
+  <li class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+    <span><span class="font-medium text-slate-900">{{ c.schedule_date|date:"D d M" }} {{ c.start_time|time:"H:i" }}</span> · <a class="link" href="{% url 'trainer_class' c.schedule_id %}">{{ c.class_title }}</a> <span class="text-slate-500">· {{ c.room_name }}</span></span>
+    <span class="text-slate-500 tabular-nums">{{ c.current_enrolled }}/{{ c.max_participants }} booked</span>
+  </li>
+  {% empty %}<li class="px-4 py-3 text-slate-500">Nothing else in the next 7 days.</li>{% endfor %}
+</ul>
+{% endblock %}

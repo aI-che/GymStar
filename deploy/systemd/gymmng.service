@@ -1,0 +1,36 @@
+# systemd unit for GymMng (docs/14 §3). Install: copy to /etc/systemd/system/, then
+# `systemctl daemon-reload && systemctl enable --now gymmng`.
+# Assumes the checkout in /srv/GymMng (owned by the gymmng user), `uv sync --frozen --no-dev`
+# done, and /srv/GymMng/.env holding production values (never the dev .env).
+# Create the writable directories first (ProtectSystem=strict cannot create them, and a
+# missing ReadWritePaths entry stops the unit with 226/NAMESPACE):
+#   install -d -m 0700 -o gymmng -g gymmng /srv/GymMng/logs /srv/GymMng/var
+
+[Unit]
+Description=GymMng (gunicorn)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gymmng
+Group=gymmng
+WorkingDirectory=/srv/GymMng
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+UMask=0077
+# Audit start-up order (README "Denetim kaydı işletimi"): replay the fallback log, then
+# reconcile stale rows, before the WSGI server accepts requests.
+ExecStartPre=/srv/GymMng/.venv/bin/python manage.py audit_replay_fallback
+ExecStartPre=/srv/GymMng/.venv/bin/python manage.py audit_reconcile
+ExecStart=/srv/GymMng/.venv/bin/gunicorn -c deploy/gunicorn.conf.py config.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/GymMng/logs /srv/GymMng/var
+
+[Install]
+WantedBy=multi-user.target

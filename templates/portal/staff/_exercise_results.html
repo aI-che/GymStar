@@ -1,0 +1,34 @@
+{% load bodymap %}
+{% if page.paginator.count %}
+  <p class="ex-count">Showing {{ page.start_index|floatformat:"g" }}–{{ page.end_index|floatformat:"g" }} of {{ page.paginator.count|floatformat:"g" }}{% if filtered %} · <a class="link" href="{% url 'staff_exercises' %}">Clear filters</a>{% endif %}</p>
+  <ul class="ex-grid">
+    {% for e in page %}
+    <li>
+      <a class="ex-card" href="{% url 'staff_exercise' e.exercise_id %}">
+        {% body_map e.target_muscle_group decorative=True %}
+        <span class="min-w-0">
+          <span class="ex-name">{{ e.exercise_name }}</span>
+          <span class="ex-muscle">{{ e.target_muscle_group }}</span>
+          <span class="ex-tags">
+            {% if e.equipment_required %}<span class="badge badge-neutral">{{ e.equipment_required }}</span>{% endif %}
+            {% include "portal/staff/_level_badge.html" with level=e.difficulty_level %}
+          </span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if page.has_other_pages %}
+  <nav class="pager" aria-label="Pages">
+    {% if page.has_previous %}<a class="btn-secondary" href="{% querystring page=page.previous_page_number %}" hx-get="{% querystring page=page.previous_page_number %}" hx-target="#exercise-results" hx-push-url="true" hx-indicator="#exercise-results">Previous</a>{% else %}<span></span>{% endif %}
+    <span class="pager-label">Page {{ page.number|floatformat:"g" }} of {{ page.paginator.num_pages|floatformat:"g" }}</span>
+    {% if page.has_next %}<a class="btn-secondary" href="{% querystring page=page.next_page_number %}" hx-get="{% querystring page=page.next_page_number %}" hx-target="#exercise-results" hx-push-url="true" hx-indicator="#exercise-results">Next</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+{% else %}
+  <div class="empty">
+    <p class="font-medium text-slate-900">No exercise matches these filters.</p>
+    <p class="mt-1">Try fewer words or another muscle group.</p>
+    <a class="btn-secondary mt-4" href="{% url 'staff_exercises' %}">Clear filters</a>
+  </div>
+{% endif %}

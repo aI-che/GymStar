@@ -1,0 +1,9 @@
+{# Exercise picker (apps/portal/exercise_picker.py): search box + matching exercises as radios. #}
+<div class="picker">
+  <input class="field" type="search" id="{{ id }}" name="{{ q_name }}" value="{{ text }}" maxlength="100"
+         placeholder="Type an exercise name" autocomplete="off" aria-describedby="{{ id }}-hint"
+         hx-get="{% url 'exercise_suggest' %}?name={{ name|urlencode }}" hx-trigger="input changed delay:250ms, search"
+         hx-target="next .picker-matches" hx-sync="this:replace">
+  <p class="sr-only" id="{{ id }}-hint">Matching exercises appear below the box; pick one.</p>
+  <div class="picker-matches">{% include "portal/_exercise_matches.html" %}</div>
+</div>

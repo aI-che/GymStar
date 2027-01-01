@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load labels %}
+{% block content %}
+<a class="link text-sm" href="{% url 'staff_members' %}">← Members</a>
+
+<section class="card mt-2 mb-6 member-head" aria-label="Member summary">
+  <div class="flex min-w-0 items-center gap-4">
+    <span class="avatar avatar-lg" aria-hidden="true">{{ person.first_name|slice:":1" }}{{ person.last_name|slice:":1" }}</span>
+    <div class="min-w-0">
+      <h1 class="page-title truncate">{{ person.first_name }} {{ person.last_name }}</h1>
+      <p class="page-sub">{{ person.email }}{% if person.phone %} · {{ person.phone }}{% endif %} · member since {{ person.joined_at|date:"d M Y" }}</p>
+    </div>
+  </div>
+  <dl class="member-facts">
+    <div><dt>Membership</dt><dd>{% if current %}{% with status=current.status %}{% include "portal/_status.html" %}{% endwith %}{% else %}{% with status=subscriptions|yesno:"Expired,None" %}{% include "portal/_status.html" %}{% endwith %}{% endif %}</dd></div>
+    <div><dt>Plan</dt><dd>{{ current.plan.plan_name|default:"—" }}</dd></div>
+    <div><dt>Ends</dt><dd>{% if current %}{{ current.end_date|date:"d M Y" }} <span class="fact-note{% if days_left < 7 %} text-amber-700{% endif %}">{% if days_left == 0 %}today{% else %}{{ days_left }} day{{ days_left|pluralize }} left{% endif %}</span>{% else %}—{% endif %}</dd></div>
+    <div><dt>PT sessions left</dt><dd>{{ current.remaining_pt_sessions|default_if_none:"—" }}</dd></div>
+  </dl>
+</section>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section>
+      <h2 class="section-title">Membership periods</h2>
+      <div class="card overflow-x-auto p-0"><table class="data-table">
+        <thead><tr><th>Plan</th><th>From</th><th>To</th><th>Status</th><th class="text-right">PT left</th><th></th></tr></thead>
+        <tbody class="divide-y divide-slate-100">{% for s in subscriptions %}
+          <tr{% if s == current %} class="bg-brand-50/40"{% endif %}><td class="font-medium text-slate-900">{{ s.plan.plan_name }}</td><td class="whitespace-nowrap">{{ s.start_date|date:"d M Y" }}</td><td class="whitespace-nowrap">{{ s.end_date|date:"d M Y" }}</td>
+            <td>{% with status=s.status %}{% include "portal/_status.html" %}{% endwith %}</td><td class="text-right">{{ s.remaining_pt_sessions }}</td>
+            <td class="text-right">{% if s.status == "Active" %}
+              <form method="post" action="{% url 'staff_freeze' s.subscription_id %}" class="flex items-center justify-end gap-2">{% csrf_token %}
+                <input class="field w-20" type="number" name="days" min="7" max="30" value="7" aria-label="Freeze days">
+                <button class="btn-secondary" type="submit">Freeze</button></form>
+            {% elif s.status == "Frozen" %}
+              <form method="post" action="{% url 'staff_unfreeze' s.subscription_id %}">{% csrf_token %}<button class="btn-secondary" type="submit">Unfreeze</button></form>
+            {% endif %}</td></tr>
+        {% empty %}<tr><td colspan="6" class="py-6 text-center text-slate-500">No membership yet. Sell one with the form on the right.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Payments{% if paid_total %} <span class="font-normal text-slate-500">· {{ paid_total|floatformat:"2g" }} in total</span>{% endif %}</h2>
+      <div class="card overflow-x-auto p-0"><table class="data-table">
+        <thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Method</th><th class="text-right">Amount</th></tr></thead>
+        <tbody class="divide-y divide-slate-100">{% for p in payments %}
+          <tr><td class="whitespace-nowrap">{{ p.paid_at|date:"d M Y H:i" }}</td><td>{{ p.transaction_type|label }}</td><td>{{ p.item_description|default:"—" }}</td><td>{{ p.payment_method|label }}</td><td class="text-right font-medium text-slate-900">{{ p.amount|floatformat:"2g" }}</td></tr>
+        {% empty %}<tr><td colspan="5" class="py-6 text-center text-slate-500">No payments.</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Check-ins</h2>
+      <div class="card p-0">
+        <dl class="visit-stats">
+          <div><dt>Visits let in</dt><dd>{{ visit_stats.approved|floatformat:"g" }}</dd></div>
+          <div><dt>Refused at the desk or gate</dt><dd>{{ refused|floatformat:"g" }}</dd></div>
+          <div><dt>Last visit</dt><dd>{{ visit_stats.last|date:"d M Y"|default:"—" }}</dd></div>
+        </dl>
+        <ul class="divide-y divide-slate-100 text-sm">{% for c in checkins %}
+          <li class="flex items-center justify-between gap-3 px-5 py-2.5"><span>{{ c.checkin_time|date:"d M Y H:i" }} <span class="text-slate-500">· {{ c.access_method|label }}</span></span>{% include "portal/_checkin_status.html" with status=c.checkin_status %}</li>
+        {% empty %}<li class="px-5 py-4 text-slate-500">No check-ins yet.</li>{% endfor %}</ul>
+      </div>
+    </section>
+  </div>
+
+  <aside class="space-y-6">
+    <form method="post" action="{% url 'staff_renew' person.pk %}" class="card space-y-4" id="renew">{% csrf_token %}
+      <input type="hidden" name="form_nonce" value="{{ renew_nonce }}">
+      <h2 class="font-semibold text-slate-900">Sell or renew a membership</h2>
+      {% with form=renew_form %}{% include "portal/_form_fields.html" %}{% endwith %}
+      <button class="btn-primary w-full" type="submit">Take payment</button>
+    </form>
+    <form method="post" action="{% url 'staff_pt_package' person.pk %}" class="card space-y-4" id="pt">{% csrf_token %}
+      <input type="hidden" name="form_nonce" value="{{ pt_nonce }}">
+      <h2 class="font-semibold text-slate-900">Sell a PT package</h2>
+      {% with form=pt_form %}{% include "portal/_form_fields.html" %}{% endwith %}
+      <button class="btn-primary w-full" type="submit">Take payment</button>
+    </form>
+  </aside>
+</div>
+{% endblock %}

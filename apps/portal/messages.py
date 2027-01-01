@@ -1,0 +1,90 @@
+"""People-facing text for service refusal codes (docs/04 K40 (4)). Unknown codes fall back to
+the service's own message; a raw database error is never shown."""
+
+from apps.core.errors import BusinessError
+
+CODE_MESSAGES = {
+    # bookings (Trigger 1, K35)
+    "class_full": "This class is full.",
+    "weekly_quota_reached": "You have reached your plan's weekly class limit.",
+    "already_booked": "You already have a place in this class.",
+    "no_active_subscription": "You need a membership that is active for this.",
+    "class_already_started": "This class has already started.",
+    "class_not_scheduled": "This class was cancelled.",
+    "cancel_after_start": "A class cannot be cancelled after it has started.",
+    "not_booked": "There is no booked place to change.",
+    "member_not_eligible": "This account cannot do that.",
+    "class_not_found": "No such class.",
+    "class_not_started": "Attendance can be marked once the class has started.",
+    "marker_not_allowed": "Only the class's trainer or a manager can mark attendance.",
+    # training (K36)
+    "date_in_future": "A workout cannot be logged for a future date.",
+    "program_not_owned": "That program is not one of yours.",
+    "exercise_not_found": "No such exercise.",
+    "invalid_values": "The logged values are out of range.",
+    "feedback_required": "Write some feedback first.",
+    "feedback_not_allowed": "You cannot give feedback on this member's workouts.",
+    "log_not_found": "No such workout log.",
+    "trainer_not_allowed": "Only an active trainer can do that.",
+    "template_not_found": "No such template.",
+    "not_a_template": "That program is not a template.",
+    "invalid_program_name": "A program needs a name (up to 100 characters).",
+    "invalid_goal": "Choose a goal.",
+    "no_exercises": "Add at least one exercise.",
+    "too_many_exercises": "A program has at most 200 exercises.",
+    "invalid_exercise_values": "An exercise row is out of range.",
+    "duplicate_slot": "Two exercises share the same day and position.",
+    "invalid_date_range": "The program must end after it starts.",
+    # PT sessions (R7, K38)
+    "no_pt_sessions_left": "This member has no PT sessions left.",
+    "recorder_not_allowed": "Only a trainer of the member or staff can record a session.",
+    "too_many_sessions": "That would exceed the session limit.",
+    "invalid_sessions": "Enter a number of sessions.",
+    "invalid_amount": "Enter a valid amount.",
+    "invalid_payment_method": "Choose a payment method.",
+    "staff_not_allowed": "Only front-desk staff can do that.",
+    # memberships (SP 1, K11)
+    "plan_not_found": "No such plan.",
+    "plan_inactive": "That plan is no longer sold.",
+    "email_taken": "This e-mail address is already registered.",
+    "online_cash_not_allowed": "Cash is accepted only at the desk.",
+    "already_frozen": "This membership was frozen before; a membership can be frozen only once.",
+    "not_frozen": "This membership is not frozen.",
+    "not_active": "Only an active membership can be frozen.",
+    "not_current": "Only the current period can be changed.",
+    "member_not_found": "No such member.",
+    "period_conflict": "A freeze this long would overlap the next membership period.",
+    "invalid_duration": "Choose a freeze length between 7 and 30 days.",
+    "email_required": "Enter an e-mail address.",
+    "password_required": "Enter a password.",
+    # check-in (E, K33)
+    "invalid_access_method": "This check-in method is not accepted.",
+    "verifier_required": "A desk check-in needs the staff member who confirms it.",
+    "verifier_not_allowed": "A turnstile check-in has no confirming staff member.",
+    # catalog, classes, announcements (F, J)
+    "invalid_date": "The series would run past the last supported date.",
+    "room_capacity_below_classes": "The room would be smaller than an upcoming class.",
+    "room_capacity_exceeded": "The class does not fit the room.",
+    "room_not_open": "The room is not open.",
+    "room_not_found": "No such room.",
+    "invalid_time_range": "The class must end after it starts.",
+    "invalid_max_participants": "A class needs at least one place.",
+    "invalid_category": "The class needs a category.",
+    "in_the_past": "The class would start in the past.",
+    "already_started": "The class has already started.",
+    "not_scheduled": "Only a scheduled class can be cancelled.",
+    "not_a_series": "This class is not part of a series.",
+    "not_found": "Not found.",
+    "invalid_weeks": "A series has 1 to 26 weeks.",
+    "schedule_busy": "Another change to this room or trainer is in progress; try again.",
+    "invalid_title": "A title is required (and not too long).",
+    "body_required": "The text is required.",
+    "invalid_priority": "Choose a priority.",
+    "author_not_allowed": "Only an owner or manager can publish.",
+    "role_not_found": "No such role.",
+    "expiry_in_past": "The expiry date is in the past.",
+}
+
+
+def explain(exc: BusinessError) -> str:
+    return CODE_MESSAGES.get(exc.code, str(exc))

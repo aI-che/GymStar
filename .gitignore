@@ -1,0 +1,63 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Course deliverables kept local (not published)
+*.pdf
+*.zip
+*.docx
+*.csv
+/db/submission/
+/GymMng_Phase_III/
+/Review/
+/static/dist/
+/static/css/app.css
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Django
+/staticfiles/
+/media/
+*.log
+
+# Local tooling
+.token-optimizer/
+.claude/settings.local.json
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Database dumps
+*.dump
+*.sql.gz
+
+# Runtime logs (audit fallback JSONL) and downloaded seed data
+/logs/
+/data/kaggle/
+
+# Project-local tools (Tailwind standalone CLI, docs/04 K40)
+/.tools/
+
+# Gemini review snapshots, packages and reports (scripts/gemini-review.sh)
+/.review/
+# Throttle counters (config/settings/base.py CACHES)
+/var/
+
+# Full-run test records (docs/12 kart sonu): kept locally, not committed. *.log is ignored above.
+/test-logs/*.xml
+/data/exercises-dataset/
+
+# Front-end tooling (docs/04 K43): dependencies are installed locally
+/frontend/node_modules/

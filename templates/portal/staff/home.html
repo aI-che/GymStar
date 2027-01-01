@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Overview</h1>
+    <p class="page-sub">Welcome back, {{ user.first_name }}. Figures come straight from the database; hover a title to see its source.</p>
+  </div>
+</div>
+{% with k=overview.initial.kpis %}
+<div data-island="staff-overview" data-props="overview-data">
+  {# Server-rendered fallback (no JavaScript, or before the island loads). #}
+  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="card"><p class="text-sm text-slate-500">Active members</p><p class="stat">{{ k.active_members }}</p></div>
+    <div class="card"><p class="text-sm text-slate-500">Revenue, all time</p><p class="stat">{{ k.revenue.value|floatformat:2 }}</p></div>
+    <div class="card"><p class="text-sm text-slate-500">Members joined, all time</p><p class="stat">{{ k.new_members.value }}</p></div>
+    <div class="card"><p class="text-sm text-slate-500">Places booked, next 7 days</p><p class="stat">{{ k.class_fill_7d.booked }} / {{ k.class_fill_7d.capacity }}</p></div>
+  </div>
+</div>
+{% endwith %}
+{{ overview|json_script:"overview-data" }}
+{% if announcements %}
+<section class="mt-8">
+  <h2 class="section-title">Announcements</h2>
+  {% include "portal/_announcements.html" %}
+</section>
+{% endif %}
+{% endblock %}
